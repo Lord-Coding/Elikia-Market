@@ -2,7 +2,6 @@ import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import ScreenContainer from "@/components/ScreenContainer";
 import { useTheme } from "@/hooks/use-theme";
 import { Ionicons } from "@expo/vector-icons";
-import AppHeader from "@/components/AppHeader";
 
 const options = [
   {
@@ -38,7 +37,6 @@ export default function ProfileScreen() {
   return (
     <ScreenContainer>
       <ScrollView style={[styles.page, {backgroundColor: theme.background}]} showsVerticalScrollIndicator={false}>
-        <AppHeader />
         <View style={styles.heading}>
           <Text style={[styles.title, { color: theme.text }]}>Mon profil</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -135,11 +133,10 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  heading: { paddingHorizontal: 18, marginTop: 10, marginBottom: 16 },
+  heading: { marginTop: 10, marginBottom: 16 },
   title: { fontSize: 25, fontWeight: "900" },
   subtitle: { fontSize: 12, marginTop: 4 },
   profileCard: {
-    marginHorizontal: 18,
     backgroundColor: "#fff",
     borderWidth: 1,
     borderRadius: 17,
@@ -161,7 +158,6 @@ const styles = StyleSheet.create({
   authButtons: {
     flexDirection: "row",
     gap: 10,
-    marginHorizontal: 18,
     marginTop: 12,
   },
   login: {
@@ -180,7 +176,6 @@ const styles = StyleSheet.create({
   },
   registerText: { fontWeight: "800", fontSize: 12 },
   pointsCard: {
-    marginHorizontal: 18,
     marginTop: 18,
     borderRadius: 16,
     backgroundColor: "#FFF0DB",
@@ -200,7 +195,6 @@ const styles = StyleSheet.create({
   pointsTitle: { fontWeight: "900", fontSize: 13 },
   pointsSubtitle: { color: "#8C5C2A", fontSize: 10, marginTop: 3 },
   options: {
-    marginHorizontal: 18,
     marginTop: 18,
     backgroundColor: "#fff",
     borderRadius: 17,

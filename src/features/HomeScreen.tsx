@@ -9,9 +9,8 @@ import { products } from '@/data/products'
 import { useTheme } from '@/hooks/use-theme'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
-import { RipplePressable } from '@/components/RipplePressable'
 import { useState } from 'react'
-import { View, Text, StyleSheet, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
 
 export default function HomeScreen() {
   const theme = useTheme() 
@@ -44,13 +43,13 @@ export default function HomeScreen() {
             <Text style={styles.bannerEyebrow}>LES SAVEURS DU TIRROIR</Text>
             <Text style={styles.bannerTitle}>Le goût de{ '\n' }chez nous.</Text>
             <Text style={styles.bannerText}>Des produits naturels sélectionnés avec soin.</Text>
-            <RipplePressable
+            <Pressable
               accessibilityRole="button"
               style={styles.bannerButton}
             >
               <Text style={[styles.bannerButtonText, {color: theme.primary}]}>Découvrir nos produits</Text>
               <Ionicons name="arrow-forward" color={theme.primary} size={15}/>
-            </RipplePressable>
+            </Pressable>
           </View>
         </View>
 

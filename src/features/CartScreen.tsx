@@ -4,8 +4,6 @@ import { Image } from "expo-image";
 import { useTheme } from "@/hooks/use-theme";
 import { useState } from "react";
 import { products } from "@/data/products";
-import AppHeader from "@/components/AppHeader";
-import SearchBar from "@/components/SearchBar";
 import { Ionicons } from "@expo/vector-icons";
 import SectionTitle from "@/components/SectionTitle";
 import QuantitySelector from "@/components/QuantitySelector";
@@ -19,21 +17,6 @@ const initialCart = [
 export default function CartScreen() {
   const theme = useTheme();
   const [cart, setCart] = useState(initialCart);
-  const [search, setSearch] = useState("");
-  const [searchVisible, setSearchVisible] = useState(false);
-
-  const toggleSearch = () => {
-    if (searchVisible) {
-      setSearch("");
-    }
-
-    setSearchVisible(!searchVisible);
-  };
-
-  const closeSearch = () => {
-    setSearch("");
-    setSearchVisible(false);
-  };
 
   const items = cart
     .map((item) => ({
@@ -64,17 +47,6 @@ export default function CartScreen() {
   return (
     <ScreenContainer>
       <ScrollView style={[styles.page, {backgroundColor: theme.background}]} showsVerticalScrollIndicator={false}>
-        <AppHeader searchVisible={searchVisible} onSearchPress={toggleSearch} />
-        {searchVisible && (
-          <View style={styles.search}>
-            <SearchBar
-              value={search}
-              onChangeText={setSearch}
-              onClose={closeSearch}
-              placeholder="Chercher dans nos rayons..."
-            />
-          </View>
-        )}
         <View style={styles.heading}>
           <Text style={[styles.title, { color: theme.text }]}>Mon Panier</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -82,7 +54,7 @@ export default function CartScreen() {
           </Text>
         </View>
 
-        <View style={styles.content}>
+        <View>
           <SectionTitle title="Vos articles" />
           {items.length === 0 ? (
             <View style={styles.empty}>
@@ -159,16 +131,15 @@ const styles = StyleSheet.create({
   search: {
     marginBottom: 8,
   },
-  heading: { paddingHorizontal: 18, marginTop: 8, marginBottom: 20 },
+  heading: { marginTop: 8, marginBottom: 20 },
   title: { fontSize: 25, fontWeight: "900" },
   subtitle: { fontSize: 12, marginTop: 4 },
-  content: { paddingHorizontal: 18 },
   item: {
     flexDirection: "row",
     borderRadius: 16,
     padding: 11,
     borderWidth: 1,
-    marginBottom: 12,
+    marginBottom: 16,
   },
   image: { width: 90, height: 105, borderRadius: 12, },
   itemInfo: { flex: 1, marginLeft: 12 },
