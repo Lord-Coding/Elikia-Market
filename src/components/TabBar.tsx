@@ -19,7 +19,7 @@ export default function TabBar({
       style={[
         styles.tabBar,
         {
-          backgroundColor: theme.tabBar,
+          backgroundColor: '#FF0000',
           borderColor: theme.border,
           borderWidth: 1,
           bottom: Math.max(insets.bottom, 12) + 8,
