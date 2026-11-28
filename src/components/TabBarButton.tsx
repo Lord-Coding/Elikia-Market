@@ -1,7 +1,8 @@
 import { useTheme } from '@/hooks/use-theme';
 import { useSharedValue, withSpring, useAnimatedStyle, default as Animated } from 'react-native-reanimated';
-import { Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { StyleSheet, type PressableProps } from 'react-native';
 import type { ReactNode } from 'react';
+import { RipplePressable } from '@/components/RipplePressable';
 
 type TabBarButtonProps = {
   onPress: NonNullable<PressableProps['onPress']>;
@@ -39,7 +40,7 @@ export default function TabBarButton({
   };
 
   return (
-    <Pressable
+    <RipplePressable
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
       accessibilityLabel={accessibilityLabel}
@@ -67,7 +68,7 @@ export default function TabBarButton({
           </Animated.Text>
         )}
       </Animated.View>
-    </Pressable>
+    </RipplePressable>
   );
 }
 
@@ -75,6 +76,7 @@ const styles = StyleSheet.create({
   tabButton: {
     flex: 1,
     minWidth: 0,
+    borderRadius: 26,
   },
   tabContent: {
     minHeight: 39,
@@ -83,7 +85,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderRadius: 26,
   },
   label: {

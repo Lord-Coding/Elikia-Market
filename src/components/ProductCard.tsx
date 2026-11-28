@@ -1,8 +1,9 @@
 import { Product } from '@/constants/product'
-import { View, Text, Pressable, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import { Image } from 'expo-image';
 import { useTheme } from '@/hooks/use-theme';
 import { Ionicons } from '@expo/vector-icons';
+import { RipplePressable } from '@/components/RipplePressable';
 
 export default function ProductCard(
     { product, onAdd} : {
@@ -16,10 +17,14 @@ export default function ProductCard(
         <View style={styles.card}>
             <View style={styles.imageWrap}>
                 <Image source={{ uri: product.image }} style={styles.image} resizeMode="cover" />
-                {product.badge ? <Text style={[styles.badge, {backgroundColor: theme.secondary}]}>{product.badge}</Text> : null}
-                <Pressable style={styles.favorite}>
-                    <Ionicons name="heart-outline" size={18} color={theme.secondary} />
-                </Pressable>
+                {product.badge ? <Text style={[styles.badge, {backgroundColor: theme.primary}]}>{product.badge}</Text> : null}
+                <RipplePressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ajouter ${product.name} aux favoris`}
+                    style={styles.favorite}
+                >
+                    <Ionicons name="heart-outline" size={18} color={theme.primary} />
+                </RipplePressable>
             </View>
 
             <View style={styles.content}>
@@ -29,10 +34,14 @@ export default function ProductCard(
                     {product.price.toLocaleString('fr-FR')} FCFA
                     <Text style={[styles.unit, {color: theme.textSecondary}]}>/ {product.unit}</Text>
                 </Text>
-                <Pressable style={[styles.addButton, {backgroundColor: theme.secondary}]} onPress={() => onAdd?.(product)}>
+                <RipplePressable
+                    accessibilityRole="button"
+                    onPress={() => onAdd?.(product)}
+                    style={[styles.addButton, {backgroundColor: theme.primary}]}
+                >
                     <Ionicons name="add" size={18} color={theme.white} />
                     <Text style={styles.addText}>Ajouter</Text>
-                </Pressable>
+                </RipplePressable>
             </View>
         </View>
     )

@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import React from 'react'
 import { useTheme } from '@/hooks/use-theme';
+import { RipplePressable } from '@/components/RipplePressable'
 
 export default function SectionTitle({title, action, onPress} : {
     title: string;
@@ -13,9 +14,9 @@ export default function SectionTitle({title, action, onPress} : {
         <View style={styles.row}>
             <Text style={[styles.title, {color: theme.text}]}>{title}</Text>
             {action ? 
-                <Pressable onPress={onPress}>
-                    <Text style={[styles.action, {color: theme.secondary}]}>{action}</Text>
-                </Pressable>
+                <RipplePressable onPress={onPress} style={styles.actionButton}>
+                    <Text style={[styles.action, {color: theme.primary}]}>{action}</Text>
+                </RipplePressable>
             : null}
         </View>
     )
@@ -35,5 +36,10 @@ const styles = StyleSheet.create({
     action: {
         fontSize: 12,
         fontWeight: '700'
+    },
+    actionButton: {
+        paddingHorizontal: 8,
+        paddingVertical: 6,
+        borderRadius: 16,
     }
 })

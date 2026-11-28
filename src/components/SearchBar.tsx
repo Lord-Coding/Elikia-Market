@@ -1,13 +1,15 @@
 import { useTheme } from '@/hooks/use-theme';
 import { Ionicons } from '@expo/vector-icons';
 import { View, TextInput, StyleSheet } from 'react-native'
+import { RipplePressable } from '@/components/RipplePressable'
 
 export default function SearchBar(
-    {placeholder = 'Rechercher un produit...', value, onChangeText} : 
+    {placeholder = 'Rechercher un produit...', value, onChangeText, onClose} :
     {
         placeholder?: string;
         value?: string;
-        onChangeText?: (text: string) => void
+        onChangeText?: (text: string) => void;
+        onClose?: () => void;
     }
 ) {
     const theme = useTheme()
@@ -16,7 +18,19 @@ export default function SearchBar(
         <View style={styles.container}>
             <Ionicons name='search' size={20} color={theme.textSecondary} />
             <TextInput placeholder={placeholder} placeholderTextColor={theme.textSecondary} style={[styles.input, {color: theme.text}]} value={value} onChangeText={onChangeText} />
-            <Ionicons name='options-outline' size={20} color={theme.secondary} />
+            {onClose ? (
+                <RipplePressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Fermer la recherche"
+                    onPress={onClose}
+                    hitSlop={8}
+                    style={styles.closeButton}
+                >
+                    <Ionicons name="close" size={20} color={theme.primary} />
+                </RipplePressable>
+            ) : (
+                <Ionicons name='options-outline' size={20} color={theme.primary} />
+            )}
         </View>
     )
 }
@@ -34,5 +48,8 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         fontSize: 14
+    },
+    closeButton: {
+        borderRadius: 16,
     }
 })

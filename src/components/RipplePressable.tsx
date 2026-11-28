@@ -4,15 +4,21 @@ import {
   StyleSheet,
 } from "react-native";
 import type { ComponentProps } from "react";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 
 type Props = ComponentProps<typeof NativePressable>;
 
 export function RipplePressable({ style, ...props }: Props) {
+  const colorScheme = useColorScheme();
+
   return (
     <NativePressable
       {...props}
       android_ripple={{
-        color: "rgba(176, 175, 174, 0.2)",
+        color:
+          colorScheme === "dark"
+            ? "rgba(255, 255, 255, 0.28)"
+            : "rgba(0, 0, 0, 0.14)",
         borderless: false,
       }}
       style={(state) => [
@@ -26,8 +32,6 @@ export function RipplePressable({ style, ...props }: Props) {
 
 const styles = StyleSheet.create({
   base: {
-    padding: 8,
-    borderRadius: 999,
     overflow: "hidden",
   },
   pressed: {

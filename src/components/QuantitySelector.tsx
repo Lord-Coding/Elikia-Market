@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
+import { RipplePressable } from "@/components/RipplePressable";
 export default function QuantitySelector({
   quantity,
   onChange,
@@ -13,16 +14,23 @@ export default function QuantitySelector({
 
     return (
         <View style={styles.row}>
-        <Pressable
-            style={styles.button}
+        <RipplePressable
+            accessibilityRole="button"
+            accessibilityLabel="Diminuer la quantité"
+            style={[styles.button, {backgroundColor: theme.secondary}]}
             onPress={() => onChange(Math.max(0, quantity - 1))}
         >
-            <Ionicons name="remove" size={16} color={theme.secondary} />
-        </Pressable>
+            <Ionicons name="remove" size={16} color={theme.primary} />
+        </RipplePressable>
         <Text style={[styles.qty, {color: theme.text}]}>{quantity}</Text>
-        <Pressable style={styles.button} onPress={() => onChange(quantity + 1)}>
-            <Ionicons name="add" size={16} color={theme.secondary} />
-        </Pressable>
+        <RipplePressable
+            accessibilityRole="button"
+            accessibilityLabel="Augmenter la quantité"
+            style={[styles.button, {backgroundColor: theme.secondary}]}
+            onPress={() => onChange(quantity + 1)}
+        >
+            <Ionicons name="add" size={16} color={theme.primary} />
+        </RipplePressable>
         </View>
     );
 }
@@ -32,7 +40,6 @@ const styles = StyleSheet.create({
         width: 28,
         height: 28,
         borderRadius: 9,
-        backgroundColor: 'rgba(100, 255, 100, 0.56)',
         alignItems: "center",
         justifyContent: "center",
     },

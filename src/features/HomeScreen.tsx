@@ -9,20 +9,29 @@ import { products } from '@/data/products'
 import { useTheme } from '@/hooks/use-theme'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { RipplePressable } from '@/components/RipplePressable'
+import { useState } from 'react'
+import { View, Text, StyleSheet, ScrollView } from 'react-native'
 
 export default function HomeScreen() {
   const theme = useTheme() 
+  const [searchVisible, setSearchVisible] = useState(false)
+  const [activeCategory, setActiveCategory] = useState(0)
 
   return (
     <ScreenContainer>
       <ScrollView style={[styles.page, {backgroundColor: theme.background}]} showsVerticalScrollIndicator={false}>
 
-        <AppHeader />
+        <AppHeader
+          searchVisible={searchVisible}
+          onSearchPress={() => setSearchVisible((visible) => !visible)}
+        />
 
-        <View style={styles.search}>
-          <SearchBar />
-        </View>
+        {searchVisible && (
+          <View style={styles.search}>
+            <SearchBar onClose={() => setSearchVisible(false)} />
+          </View>
+        )}
 
         <View style={styles.banner}>
           <Image
@@ -35,18 +44,43 @@ export default function HomeScreen() {
             <Text style={styles.bannerEyebrow}>LES SAVEURS DU TIRROIR</Text>
             <Text style={styles.bannerTitle}>Le goût de{ '\n' }chez nous.</Text>
             <Text style={styles.bannerText}>Des produits naturels sélectionnés avec soin.</Text>
-            <Pressable style={styles.bannerButton}>
-              <Text style={[styles.bannerButtonText, {color: theme.secondary}]}>Découvrir nos produits</Text>
-              <Ionicons name="arrow-forward" color={theme.secondary} size={15}/>
-            </Pressable>
+            <RipplePressable
+              accessibilityRole="button"
+              style={styles.bannerButton}
+            >
+              <Text style={[styles.bannerButtonText, {color: theme.primary}]}>Découvrir nos produits</Text>
+              <Ionicons name="arrow-forward" color={theme.primary} size={15}/>
+            </RipplePressable>
           </View>
         </View>
 
         <View style={styles.section}>
           <SectionTitle title="Nos rayons" action="Voir tout" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            onScroll={(event) => {
+              const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent
+              const maxScroll = contentSize.width - layoutMeasurement.width
+              const progress = maxScroll > 0 ? contentOffset.x / maxScroll : 0
+              setActiveCategory(Math.round(progress * Math.max(categories.length - 1, 0)))
+            }}
+            scrollEventThrottle={16}
+          >
             {categories.map(cat => <CategoryCard key={cat.id} item={cat} />)}
           </ScrollView>
+          <View style={styles.pagination} accessibilityLabel="Progression des catégories">
+            {categories.map((category, index) => (
+              <View
+                key={category.id}
+                style={[
+                  styles.paginationDot,
+                  { backgroundColor: index === activeCategory ? theme.primary : theme.border },
+                  index === activeCategory && styles.paginationDotActive,
+                ]}
+              />
+            ))}
+          </View>
         </View>
 
         <View style={styles.section}>
@@ -56,11 +90,11 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={[styles.promise, {backgroundColor: 'rgba(100, 255, 100, 0.56)'}]}>
-          <Ionicons name="leaf-outline" color={theme.secondary} size={22} />
+        <View style={[styles.promise, {backgroundColor: theme.secondary}]}>
+          <Ionicons name="leaf-outline" color={theme.textOnSecondary} size={22} />
           <View>
-            <Text style={[styles.promiseTitle, {color: theme.secondary}]}>Naturel, local, authentique</Text>
-            <Text style={[styles.promiseText, {color: theme.secondary}]}>Le meilleur du terroir dans votre quotidien.</Text>
+            <Text style={[styles.promiseTitle, {color: theme.textOnSecondary}]}>Naturel, local, authentique</Text>
+            <Text style={[styles.promiseText, {color: theme.textOnSecondary}]}>Le meilleur du terroir dans votre quotidien.</Text>
           </View>
         </View>
 
@@ -132,6 +166,22 @@ const styles = StyleSheet.create({
   section: {
     marginTop: 22, 
     // paddingHorizontal: 18
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+  },
+  paginationDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  paginationDotActive: {
+    width: 18,
+    borderRadius: 4,
   },
   grid: {
     flexDirection: 'row',

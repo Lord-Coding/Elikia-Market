@@ -16,6 +16,20 @@ export default function RaysScreen() {
 
   const [selected, setSelected] = useState("Tout");
   const [search, setSearch] = useState("");
+  const [searchVisible, setSearchVisible] = useState(false);
+
+  const toggleSearch = () => {
+    if (searchVisible) {
+      setSearch("");
+    }
+
+    setSearchVisible(!searchVisible);
+  };
+
+  const closeSearch = () => {
+    setSearch("");
+    setSearchVisible(false);
+  };
 
   const filtered = useMemo(
     () =>
@@ -34,14 +48,20 @@ export default function RaysScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
-        <AppHeader />
-        <View style={styles.search}>
-          <SearchBar
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Chercher dans nos rayons..."
-          />
-        </View>
+        <AppHeader
+          searchVisible={searchVisible}
+          onSearchPress={toggleSearch}
+        />
+        {searchVisible && (
+          <View style={styles.search}>
+            <SearchBar
+              value={search}
+              onChangeText={setSearch}
+              onClose={closeSearch}
+              placeholder="Chercher dans nos rayons..."
+            />
+          </View>
+        )}
         <View style={styles.heading}>
           <Text style={[styles.title, {color: theme.primary}]}>Explorez nos rayons</Text>
           <Text style={[styles.subtitle, {color: theme.textSecondary}]}>
