@@ -1,6 +1,6 @@
 import { useTheme } from '@/hooks/use-theme';
 import { Ionicons } from '@expo/vector-icons';
-import { View, TextInput, StyleSheet } from 'react-native'
+import { View, TextInput, StyleSheet, Pressable } from 'react-native'
 import { RipplePressable } from '@/components/RipplePressable'
 
 export default function SearchBar(
@@ -19,7 +19,7 @@ export default function SearchBar(
             <Ionicons name='search' size={20} color={theme.textSecondary} />
             <TextInput placeholder={placeholder} placeholderTextColor={theme.textSecondary} style={[styles.input, {color: theme.text}]} value={value} onChangeText={onChangeText} />
             {onClose ? (
-                <RipplePressable
+                <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Fermer la recherche"
                     onPress={onClose}
@@ -27,7 +27,7 @@ export default function SearchBar(
                     style={styles.closeButton}
                 >
                     <Ionicons name="close" size={20} color={theme.primary} />
-                </RipplePressable>
+                </Pressable>
             ) : (
                 <Ionicons name='options-outline' size={20} color={theme.primary} />
             )}

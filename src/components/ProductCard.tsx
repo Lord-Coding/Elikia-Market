@@ -16,7 +16,7 @@ export default function ProductCard(
     return (
         <View style={styles.card}>
             <View style={styles.imageWrap}>
-                <Image source={{ uri: product.image }} style={styles.image} resizeMode="cover" />
+                <Image source={{ uri: product.image }} style={styles.image} contentFit="cover" />
                 {product.badge ? <Text style={[styles.badge, {backgroundColor: theme.primary}]}>{product.badge}</Text> : null}
                 <RipplePressable
                     accessibilityRole="button"

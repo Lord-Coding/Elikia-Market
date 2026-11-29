@@ -38,8 +38,7 @@ const styles = StyleSheet.create({
         fontWeight: '700'
     },
     actionButton: {
-        paddingHorizontal: 8,
+        paddingHorizontal: 5,
         paddingVertical: 6,
-        borderRadius: 16,
     }
 })

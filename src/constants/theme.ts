@@ -22,7 +22,7 @@ export const Colors = {
     tabBar: "#e8e2d7",
   },
   dark: {
-    background: "#1e1c13",
+    background: "#211a12",
     text: "#ffffff",
     textSecondary: "#dbe0e8",
     textOnSecondary: "#173B23",

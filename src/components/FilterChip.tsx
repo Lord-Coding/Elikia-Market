@@ -1,6 +1,5 @@
 import { useTheme } from '@/hooks/use-theme';
-import { StyleSheet, Text } from 'react-native'
-import { RipplePressable } from '@/components/RipplePressable'
+import { StyleSheet, Text, Pressable } from 'react-native'
 
 export default function FilterChip(
     {label, selected = false, onPress} :
@@ -13,13 +12,13 @@ export default function FilterChip(
     const theme = useTheme()
     
     return (
-        <RipplePressable
+        <Pressable
             accessibilityRole="button"
             onPress={onPress}
-            style={[styles.chip, {backgroundColor: theme.inactive}, selected && {backgroundColor: theme.primary}]}
+            style={[styles.chip, {backgroundColor: '#d7d7d7dd'}, selected && {backgroundColor: theme.primary}]}
         >
             <Text style={[styles.label, {color: theme.text}, selected && {color: theme.white}]}>{label}</Text>
-        </RipplePressable>
+        </Pressable>
     )
 }
 

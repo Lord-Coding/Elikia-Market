@@ -61,7 +61,7 @@ export default function ProfileScreen() {
         </View>
         <View style={styles.authButtons}>
           <Pressable style={[styles.login, {backgroundColor: theme.primary}]}>
-            <Text style={[styles.loginText, { color: theme.text }]}>
+            <Text style={[styles.loginText, { color: theme.white }]}>
               Se connecter
             </Text>
           </Pressable>

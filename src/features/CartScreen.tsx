@@ -1,12 +1,11 @@
-import ScreenContainer from "@/components/ScreenContainer";
-import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
-import { Image } from "expo-image";
-import { useTheme } from "@/hooks/use-theme";
 import { useState } from "react";
-import { products } from "@/data/products";
+import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import SectionTitle from "@/components/SectionTitle";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import ScreenContainer from "@/components/ScreenContainer";
 import QuantitySelector from "@/components/QuantitySelector";
+import { products } from "@/data/products";
+import { useTheme } from "@/hooks/use-theme";
 
 const initialCart = [
   { prodId: "p1", quantity: 2 },
@@ -14,113 +13,302 @@ const initialCart = [
   { prodId: "p2", quantity: 1 },
 ];
 
+function formatPrice(price: number) {
+  return `${price.toLocaleString("fr-FR")} FCFA`;
+}
+
 export default function CartScreen() {
   const theme = useTheme();
   const [cart, setCart] = useState(initialCart);
+  const [selectedIds, setSelectedIds] = useState(
+    initialCart.map((item) => item.prodId),
+  );
 
   const items = cart
     .map((item) => ({
       ...item,
-      product: products.find((p) => p.id === item.prodId)!,
+      product: products.find((product) => product.id === item.prodId)!,
     }))
     .filter((item) => !!item.product);
 
-  const total = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+  const allSelected =
+    items.length > 0 &&
+    items.every((item) => selectedIds.includes(item.product.id));
+  const selectedCount = items.filter((item) =>
+    selectedIds.includes(item.product.id),
+  ).length;
+  const subtotal = items.reduce(
+    (sum, item) =>
+      selectedIds.includes(item.product.id)
+        ? sum + item.product.price * item.quantity
+        : sum,
     0,
   );
 
-  const updateQty = (id: string, qty: number) =>
-    setCart((old) =>
-      qty === 0
-        ? old.filter((i) => i.prodId !== id)
-        : old.map((i) =>
-            i.prodId === id
-              ? {
-                  ...i,
-                  quantity: qty,
-                }
-              : i,
+  const updateQty = (id: string, quantity: number) =>
+    setCart((currentCart) =>
+      quantity === 0
+        ? currentCart.filter((item) => item.prodId !== id)
+        : currentCart.map((item) =>
+            item.prodId === id ? { ...item, quantity } : item,
           ),
+    );
+
+  const toggleItem = (id: string) =>
+    setSelectedIds((currentIds) =>
+      currentIds.includes(id)
+        ? currentIds.filter((currentId) => currentId !== id)
+        : [...currentIds, id],
+    );
+
+  const toggleAll = () =>
+    setSelectedIds(
+      allSelected ? [] : items.map((item) => item.product.id),
     );
 
   return (
     <ScreenContainer>
-      <ScrollView style={[styles.page, {backgroundColor: theme.background}]} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={[styles.page, { backgroundColor: theme.background }]}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.heading}>
-          <Text style={[styles.title, { color: theme.text }]}>Mon Panier</Text>
+          <Text style={[styles.title, { color: theme.text }]}>Mon panier</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            {items.length} articles dans votre panier
+            {items.length} {items.length === 1 ? "article" : "articles"}
           </Text>
         </View>
 
-        <View>
-          <SectionTitle title="Vos articles" />
-          {items.length === 0 ? (
-            <View style={styles.empty}>
-              <Ionicons
-                name="basket-outline"
-                size={40}
-                color={theme.textSecondary}
-              />
-              <Text style={{color: theme.textSecondary}}>Votre panier est vide.</Text>
-            </View>
-          ) : (
-            items.map(({ product, quantity }) => (
-              <View style={[styles.item, {borderColor: theme.border, backgroundColor: theme.white}]} key={product.id}>
-                <Image source={{ uri: product.image }} style={[styles.image, {backgroundColor: theme.white}]} />
-                <View style={styles.itemInfo}>
-                  <Text style={[styles.itemName, {color: theme.text}]}>{product.name}</Text>
-                  <Text style={[styles.unit, {color: theme.textSecondary}]}>{product.unit}</Text>
-                  <Text style={[styles.price, {color: theme.textOnSecondary}]}>
-                    {(product.price * quantity).toLocaleString("fr-FR")} FCFA
-                  </Text>
-                  <QuantitySelector
-                    quantity={quantity}
-                    onChange={qty => updateQty(product.id, qty)}
-                  />
-                </View>
+        <View
+          style={[
+            styles.deliveryCard,
+            { backgroundColor: theme.tabBar, borderColor: theme.border },
+          ]}
+        >
+          <View
+            style={[
+              styles.deliveryIcon,
+              { backgroundColor: theme.background },
+            ]}
+          >
+            <Ionicons name="location-outline" size={20} color={theme.primary} />
+          </View>
+          <View style={styles.deliveryText}>
+            <Text style={[styles.deliveryTitle, { color: theme.text }]}>
+              Adresse de livraison
+            </Text>
+            <Text style={[styles.deliverySubtitle, { color: theme.textSecondary }]}>
+              À renseigner lors de la commande
+            </Text>
+          </View>
+        </View>
 
-                <Pressable
-                  style={styles.remove}
-                  onPress={() => updateQty(product.id, 0)}
-                >
-                  <Ionicons
-                    name="trash-outline"
-                    size={18}
-                    color={theme.danger}
-                  />
-                </Pressable>
-              </View>
-            ))
-          )}
-          <View style={[styles.summary, {borderColor: theme.border}]}>
-            <Text style={[styles.summaryTitle, {color: theme.text}]}>Résumé de la commande</Text>
-            <View style={styles.line}>
-              <Text style={[styles.label, {color: theme.textSecondary}]}>Sous-total</Text>
-              <Text style={[styles.value, {color: theme.text}]}>
-                {total.toLocaleString("fr-FR")} FCFA
+        {items.length === 0 ? (
+          <View
+            style={[
+              styles.empty,
+              { backgroundColor: theme.tabBar, borderColor: theme.border },
+            ]}
+          >
+            <Ionicons
+              name="basket-outline"
+              size={38}
+              color={theme.textSecondary}
+            />
+            <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+              Votre panier est vide.
+            </Text>
+          </View>
+        ) : (
+          <>
+            <View style={styles.sectionHeading}>
+              <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                Vos articles
+              </Text>
+              <Text style={[styles.sectionCount, { color: theme.textSecondary }]}>
+                {items.length}
               </Text>
             </View>
-            <View style={styles.line}>
-              <Text style={styles.label}>Livraison</Text>
-              <Text style={styles.value}>Calculée ensuite</Text>
+
+            <View
+              style={[
+                styles.cartCard,
+                { backgroundColor: theme.tabBar, borderColor: theme.border },
+              ]}
+            >
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityLabel="Tout sélectionner"
+                accessibilityState={{ checked: allSelected }}
+                onPress={toggleAll}
+                style={styles.selectAll}
+              >
+                <View
+                  style={[
+                    styles.checkbox,
+                    {
+                      backgroundColor: allSelected
+                        ? theme.primary
+                        : "transparent",
+                      borderColor: allSelected ? theme.primary : theme.text,
+                    },
+                  ]}
+                >
+                  {allSelected ? (
+                    <Ionicons name="checkmark" size={14} color={theme.white} />
+                  ) : null}
+                </View>
+                <Text style={[styles.selectAllText, { color: theme.text }]}>
+                  Tout sélectionner
+                </Text>
+              </Pressable>
+              <View
+                style={[
+                  styles.selectSeparator,
+                  { backgroundColor: theme.border },
+                ]}
+              />
+
+              {items.map(({ product, quantity }, index) => {
+                const isSelected = selectedIds.includes(product.id);
+
+                return (
+                  <View key={product.id}>
+                    <View style={styles.itemRow}>
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityLabel={`Sélectionner ${product.name}`}
+                        accessibilityState={{ checked: isSelected }}
+                        onPress={() => toggleItem(product.id)}
+                        style={styles.itemCheckbox}
+                      >
+                        <View
+                          style={[
+                            styles.checkbox,
+                            {
+                              backgroundColor: isSelected
+                                ? theme.primary
+                                : "transparent",
+                              borderColor: isSelected
+                                ? theme.primary
+                                : theme.text,
+                            },
+                          ]}
+                        >
+                          {isSelected ? (
+                            <Ionicons
+                              name="checkmark"
+                              size={14}
+                              color={theme.white}
+                            />
+                          ) : null}
+                        </View>
+                      </Pressable>
+                      <Image
+                        source={{ uri: product.image }}
+                        contentFit="cover"
+                        style={[
+                          styles.image,
+                          { backgroundColor: theme.background },
+                        ]}
+                      />
+                      <View style={styles.itemInfo}>
+                        <Text
+                          style={[styles.itemName, { color: theme.text }]}
+                          numberOfLines={2}
+                        >
+                          {product.name}
+                        </Text>
+                        <Text
+                          style={[styles.unit, { color: theme.textSecondary }]}
+                          numberOfLines={1}
+                        >
+                          {product.unit}
+                        </Text>
+                        <Text style={[styles.price, { color: theme.text }]}>
+                          {formatPrice(product.price * quantity)}
+                        </Text>
+                      </View>
+                      <QuantitySelector
+                        quantity={quantity}
+                        onChange={(nextQuantity) =>
+                          updateQty(product.id, nextQuantity)
+                        }
+                      />
+                    </View>
+                    {index < items.length - 1 ? (
+                      <View
+                        style={[
+                          styles.separator,
+                          { backgroundColor: theme.border },
+                        ]}
+                      />
+                    ) : null}
+                  </View>
+                );
+              })}
             </View>
-            <View style={[styles.separator, {borderColor: theme.border}]}>
-              <View style={styles.line}>
-                <Text style={[styles.totalLabel, {color: theme.text}]}>Total Estimé</Text>
-                <Text style={[styles.totalValue, {color: theme.textOnSecondary}]}>
-                  {total.toLocaleString("fr-FR")} FCFA
+
+            <View
+              style={[
+                styles.summary,
+                { backgroundColor: theme.tabBar, borderColor: theme.border },
+              ]}
+            >
+              <Text style={[styles.summaryTitle, { color: theme.text }]}>
+                Résumé de la commande
+              </Text>
+              <View style={styles.summaryRow}>
+                <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+                  Sous-total
+                </Text>
+                <Text style={[styles.summaryValue, { color: theme.text }]}>
+                  {formatPrice(subtotal)}
+                </Text>
+              </View>
+              <View style={styles.summaryRow}>
+                <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>
+                  Livraison
+                </Text>
+                <Text style={[styles.summaryValue, { color: theme.text }]}>
+                  Calculée ensuite
                 </Text>
               </View>
             </View>
-            <Pressable style={[styles.checkout, {backgroundColor: theme.primary}]}>
-              <Text style={[styles.checkoutText, {color: theme.white}]}>Continuer la commande</Text>
-              <Ionicons name="arrow-forward" size={18} color={theme.white} />
-            </Pressable>
-          </View>
-        </View>
-        <View style={{ height: 120 }} />
+
+            <View style={styles.checkoutRow}>
+              <View style={styles.total}>
+                <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>
+                  Total estimé
+                </Text>
+                <Text style={[styles.totalValue, { color: theme.text }]}>
+                  {formatPrice(subtotal)}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                disabled={selectedCount === 0}
+                style={[
+                  styles.checkout,
+                  {
+                    backgroundColor:
+                      selectedCount > 0 ? theme.primary : theme.border,
+                  },
+                ]}
+              >
+                <Text style={[styles.checkoutText, { color: theme.white }]}>
+                  Continuer
+                </Text>
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={theme.white}
+                />
+              </Pressable>
+            </View>
+          </>
+        )}
       </ScrollView>
     </ScreenContainer>
   );
@@ -128,65 +316,190 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  search: {
-    marginBottom: 8,
+  content: {
+    paddingTop: 8,
+    paddingBottom: 140,
   },
-  heading: { marginTop: 8, marginBottom: 20 },
-  title: { fontSize: 25, fontWeight: "900" },
-  subtitle: { fontSize: 12, marginTop: 4 },
-  item: {
-    flexDirection: "row",
-    borderRadius: 16,
-    padding: 11,
-    borderWidth: 1,
-    marginBottom: 16,
+  heading: {
+    alignItems: "center",
+    marginBottom: 18,
   },
-  image: { width: 90, height: 105, borderRadius: 12, },
-  itemInfo: { flex: 1, marginLeft: 12 },
-  itemName: { fontWeight: "800", fontSize: 13 },
-  unit: { fontSize: 10, marginTop: 3 },
-  price: {
+  title: {
+    fontSize: 25,
     fontWeight: "900",
-    fontSize: 13,
-    marginTop: 6,
-    marginBottom: 8,
   },
-  remove: { padding: 4 },
-  summary: {
-    backgroundColor: "#fff",
+  subtitle: {
+    fontSize: 12,
+    marginTop: 4,
+  },
+  deliveryCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
     borderRadius: 18,
-    padding: 16,
     borderWidth: 1,
-    marginTop: 10,
+    marginBottom: 22,
   },
-  summaryTitle: {
-    fontSize: 15,
-    fontWeight: "900",
-    marginBottom: 12,
+  deliveryIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
   },
-  line: {
+  deliveryText: {
+    flex: 1,
+  },
+  deliveryTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  deliverySubtitle: {
+    fontSize: 11,
+    marginTop: 4,
+  },
+  sectionHeading: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 10,
   },
-  label: { fontSize: 12 },
-  value: { fontSize: 12, fontWeight: "700" },
-  separator: {
-    borderTopWidth: 1,
-    marginVertical: 5,
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "800",
   },
-  totalLabel: { fontWeight: "900", fontSize: 14 },
-  totalValue: { fontWeight: "900", fontSize: 15 },
+  sectionCount: {
+    fontSize: 12,
+    marginLeft: 8,
+  },
+  cartCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    marginBottom: 14,
+  },
+  selectAll: {
+    minHeight: 46,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  selectSeparator: {
+    height: StyleSheet.hairlineWidth,
+  },
+  checkbox: {
+    width: 19,
+    height: 19,
+    borderRadius: 6,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  selectAllText: {
+    fontSize: 12,
+    fontWeight: "700",
+    marginLeft: 9,
+  },
+  itemRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+  },
+  itemCheckbox: {
+    paddingRight: 9,
+    paddingVertical: 8,
+  },
+  image: {
+    width: 58,
+    height: 58,
+    borderRadius: 13,
+  },
+  itemInfo: {
+    flex: 1,
+    minWidth: 0,
+    marginHorizontal: 9,
+  },
+  itemName: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  unit: {
+    fontSize: 12,
+    marginTop: 3,
+  },
+  price: {
+    fontSize: 12,
+    fontWeight: "800",
+    marginTop: 5,
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 28,
+  },
+  summary: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: 16,
+  },
+  summaryTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    marginBottom: 12,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 8,
+  },
+  summaryLabel: {
+    fontSize: 12,
+  },
+  summaryValue: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  checkoutRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  total: {
+    flex: 1,
+  },
+  totalLabel: {
+    fontSize: 12,
+  },
+  totalValue: {
+    fontSize: 16,
+    fontWeight: "900",
+    marginTop: 3,
+  },
   checkout: {
-    borderRadius: 12,
-    padding: 14,
+    minHeight: 48,
+    flex: 1.15,
+    borderRadius: 14,
+    paddingHorizontal: 14,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    marginTop: 14,
   },
-  checkoutText: { fontWeight: "800", fontSize: 13 },
-  empty: { padding: 30, alignItems: "center", gap: 10 },
-  emptyText: { fontSize: 14, fontWeight: "700" }
-})
+  checkoutText: {
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  empty: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 30,
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 10,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+});
