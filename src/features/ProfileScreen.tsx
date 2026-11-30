@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import ScreenContainer from "@/components/ScreenContainer";
 import { useTheme } from "@/hooks/use-theme";
 import { Ionicons } from "@expo/vector-icons";
+import { Link } from "expo-router";
 
 const options = [
   {
@@ -43,31 +44,48 @@ export default function ProfileScreen() {
             Gérez votre compte ELIKIA
           </Text>
         </View>
-        <View style={[styles.profileCard, {borderColor: theme.border}]}>
-          <View style={[styles.avatar, {backgroundColor: theme.secondary}]}>
-            <Ionicons name="person" size={28} color={theme.primary} />
-          </View>
-          <View style={styles.profileText}>
-            <Text style={[styles.name, {color: theme.text}]}>Bienvenue chez ELIKIA</Text>
-            <Text style={[styles.profileHint, {color: theme.textSecondary}]}>
-              Connectez-vous pour profiter de votre espace.
-            </Text>
-          </View>
-          <Ionicons
-            name="chevron-forward"
-            size={18}
-            color={theme.textSecondary}
-          />
-        </View>
+        <Link href="/(auth)/welcome" asChild>
+          <Pressable
+            accessibilityRole="button"
+            style={[styles.profileCard, {borderColor: theme.border}]}
+          >
+            <View style={[styles.avatar, {backgroundColor: theme.secondary}]}>
+              <Ionicons name="person" size={28} color={theme.primary} />
+            </View>
+            <View style={styles.profileText}>
+              <Text style={[styles.name, {color: theme.text}]}>Bienvenue chez ELIKIA</Text>
+              <Text style={[styles.profileHint, {color: theme.textSecondary}]}>
+                Connectez-vous pour profiter de votre espace.
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={theme.textSecondary}
+            />
+          </Pressable>
+        </Link>
         <View style={styles.authButtons}>
-          <Pressable style={[styles.login, {backgroundColor: theme.primary}]}>
-            <Text style={[styles.loginText, { color: theme.white }]}>
-              Se connecter
-            </Text>
-          </Pressable>
-          <Pressable style={[styles.register, {borderColor: theme.primary}]}>
-            <Text style={[styles.registerText, {color: theme.primary}]}>Créer un compte</Text>
-          </Pressable>
+          <Link href="/(auth)/login" asChild>
+            <Pressable
+              accessibilityRole="button"
+              style={[styles.login, {backgroundColor: theme.primary}]}
+            >
+              <Text style={[styles.loginText, { color: theme.white }]}>
+                Se connecter
+              </Text>
+            </Pressable>
+          </Link>
+          <Link href="/(auth)/register" asChild>
+            <Pressable
+              accessibilityRole="button"
+              style={[styles.register, {borderColor: theme.primary}]}
+            >
+              <Text style={[styles.registerText, {color: theme.primary}]}>
+                Créer un compte
+              </Text>
+            </Pressable>
+          </Link>
         </View>
         <View style={styles.pointsCard}>
           <View style={styles.pointsIcon}>

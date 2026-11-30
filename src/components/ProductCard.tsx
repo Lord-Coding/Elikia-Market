@@ -1,14 +1,15 @@
 import { Product } from '@/constants/product'
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { Image } from 'expo-image';
 import { useTheme } from '@/hooks/use-theme';
 import { Ionicons } from '@expo/vector-icons';
 import { RipplePressable } from '@/components/RipplePressable';
 
 export default function ProductCard(
-    { product, onAdd} : {
+    { product, onAdd, onProductPress} : {
         product: Product; 
         onAdd?: (product: Product) => void; 
+        onProductPress?: (product: Product) => void;
     }
 ) {
     const theme = useTheme()
@@ -16,7 +17,14 @@ export default function ProductCard(
     return (
         <View style={styles.card}>
             <View style={styles.imageWrap}>
-                <Image source={{ uri: product.image }} style={styles.image} contentFit="cover" />
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Voir le détail de ${product.name}`}
+                    onPress={() => onProductPress?.(product)}
+                    style={styles.imageButton}
+                >
+                    <Image source={{ uri: product.image }} style={styles.image} contentFit="cover" />
+                </Pressable>
                 {product.badge ? <Text style={[styles.badge, {backgroundColor: theme.primary}]}>{product.badge}</Text> : null}
                 <RipplePressable
                     accessibilityRole="button"
@@ -58,6 +66,10 @@ const styles = StyleSheet.create({
     imageWrap: {
         height: 124,
         position: 'relative'
+    },
+    imageButton: {
+        width: '100%',
+        height: '100%',
     },
     image: {
         width: '100%',

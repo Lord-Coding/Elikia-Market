@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -6,12 +6,7 @@ import ScreenContainer from "@/components/ScreenContainer";
 import QuantitySelector from "@/components/QuantitySelector";
 import { products } from "@/data/products";
 import { useTheme } from "@/hooks/use-theme";
-
-const initialCart = [
-  { prodId: "p1", quantity: 2 },
-  { prodId: "p3", quantity: 1 },
-  { prodId: "p2", quantity: 1 },
-];
+import { useCartStore } from "@/stores/cart-store";
 
 function formatPrice(price: number) {
   return `${price.toLocaleString("fr-FR")} FCFA`;
@@ -19,10 +14,16 @@ function formatPrice(price: number) {
 
 export default function CartScreen() {
   const theme = useTheme();
-  const [cart, setCart] = useState(initialCart);
-  const [selectedIds, setSelectedIds] = useState(
-    initialCart.map((item) => item.prodId),
-  );
+  const cart = useCartStore((state) => state.items);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const [unselectedIds, setUnselectedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const activeIds = new Set(cart.map((item) => item.prodId));
+    setUnselectedIds((currentIds) =>
+      currentIds.filter((id) => activeIds.has(id)),
+    );
+  }, [cart]);
 
   const items = cart
     .map((item) => ({
@@ -33,37 +34,28 @@ export default function CartScreen() {
 
   const allSelected =
     items.length > 0 &&
-    items.every((item) => selectedIds.includes(item.product.id));
+    items.every((item) => !unselectedIds.includes(item.product.id));
   const selectedCount = items.filter((item) =>
-    selectedIds.includes(item.product.id),
+    !unselectedIds.includes(item.product.id),
   ).length;
   const subtotal = items.reduce(
     (sum, item) =>
-      selectedIds.includes(item.product.id)
+      !unselectedIds.includes(item.product.id)
         ? sum + item.product.price * item.quantity
         : sum,
     0,
   );
 
-  const updateQty = (id: string, quantity: number) =>
-    setCart((currentCart) =>
-      quantity === 0
-        ? currentCart.filter((item) => item.prodId !== id)
-        : currentCart.map((item) =>
-            item.prodId === id ? { ...item, quantity } : item,
-          ),
-    );
-
   const toggleItem = (id: string) =>
-    setSelectedIds((currentIds) =>
+    setUnselectedIds((currentIds) =>
       currentIds.includes(id)
         ? currentIds.filter((currentId) => currentId !== id)
         : [...currentIds, id],
     );
 
   const toggleAll = () =>
-    setSelectedIds(
-      allSelected ? [] : items.map((item) => item.product.id),
+    setUnselectedIds(
+      allSelected ? items.map((item) => item.product.id) : [],
     );
 
   return (
@@ -171,7 +163,7 @@ export default function CartScreen() {
               />
 
               {items.map(({ product, quantity }, index) => {
-                const isSelected = selectedIds.includes(product.id);
+                const isSelected = !unselectedIds.includes(product.id);
 
                 return (
                   <View key={product.id}>
@@ -233,7 +225,7 @@ export default function CartScreen() {
                       <QuantitySelector
                         quantity={quantity}
                         onChange={(nextQuantity) =>
-                          updateQty(product.id, nextQuantity)
+                          updateQuantity(product.id, nextQuantity)
                         }
                       />
                     </View>

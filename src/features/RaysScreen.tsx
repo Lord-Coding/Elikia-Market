@@ -8,11 +8,14 @@ import SectionTitle from "@/components/SectionTitle";
 import SearchBar from "@/components/SearchBar";
 import ScreenContainer from "@/components/ScreenContainer";
 import { useTheme } from "@/hooks/use-theme";
+import { router } from "expo-router";
+import { useCartStore } from "@/stores/cart-store";
 
 const filters = ["Tout", "Épices", "Thés", "Légumes"];
 
 export default function RaysScreen() {
   const theme = useTheme();
+  const addItem = useCartStore((state) => state.addItem);
 
   const [selected, setSelected] = useState("Tout");
   const [search, setSearch] = useState("");
@@ -51,6 +54,7 @@ export default function RaysScreen() {
         <AppHeader
           searchVisible={searchVisible}
           onSearchPress={toggleSearch}
+          onNotificationsPress={() => router.push("/notifications")}
         />
         {searchVisible && (
           <View style={styles.search}>
@@ -82,7 +86,17 @@ export default function RaysScreen() {
           <SectionTitle title={`${filtered.length} produits`} />
           <View style={styles.grid}>
             {filtered.map((product) => (
-              <ProductCard key={product.id} product={product} onAdd={() => {}} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAdd={(item) => addItem(item.id)}
+                onProductPress={(item) =>
+                  router.push({
+                    pathname: "/product/[id]",
+                    params: { id: item.id },
+                  })
+                }
+              />
             ))}
           </View>
         </View>

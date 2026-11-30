@@ -6,11 +6,13 @@ import { RipplePressable } from '@/components/RipplePressable'
 interface AppHeaderProps {
     searchVisible?: boolean;
     onSearchPress?: () => void;
+    onNotificationsPress?: () => void;
 }
 
 export default function AppHeader({
     searchVisible = false,
     onSearchPress,
+    onNotificationsPress,
 }: AppHeaderProps) {
     const theme = useTheme()
 
@@ -41,6 +43,7 @@ export default function AppHeader({
                 <RipplePressable
                     accessibilityRole="button"
                     accessibilityLabel="Notifications"
+                    onPress={onNotificationsPress}
                     style={styles.actionButton}
                 >
                     <Feather name='bell' color={theme.text} size={24} />

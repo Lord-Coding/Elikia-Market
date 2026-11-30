@@ -11,9 +11,12 @@ import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { useState } from 'react'
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
+import { router } from 'expo-router'
+import { useCartStore } from '@/stores/cart-store'
 
 export default function HomeScreen() {
   const theme = useTheme() 
+  const addItem = useCartStore((state) => state.addItem)
   const [searchVisible, setSearchVisible] = useState(false)
   const [activeCategory, setActiveCategory] = useState(0)
 
@@ -24,6 +27,7 @@ export default function HomeScreen() {
         <AppHeader
           searchVisible={searchVisible}
           onSearchPress={() => setSearchVisible((visible) => !visible)}
+          onNotificationsPress={() => router.push('/notifications')}
         />
 
         {searchVisible && (
@@ -85,7 +89,19 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <SectionTitle title="Les incontournables" action="Voir tout" />
           <View style={styles.grid}>
-            {products.map(prod => <ProductCard key={prod.id} product={prod} onAdd={() => {}} />)}
+            {products.map(prod => (
+              <ProductCard
+                key={prod.id}
+                product={prod}
+                onAdd={(product) => addItem(product.id)}
+                onProductPress={(product) =>
+                  router.push({
+                    pathname: '/product/[id]',
+                    params: { id: product.id },
+                  })
+                }
+              />
+            ))}
           </View>
         </View>
 
