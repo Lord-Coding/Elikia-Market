@@ -12,8 +12,8 @@ export const icon = {
   rays: ({ color, focused }: TabIconProps) => (
     <Ionicons name={focused ? 'grid' : 'grid-outline'} size={22} color={color} />
   ),
-  cart: ({ color, focused }: TabIconProps) => (
-    <Ionicons name={focused ? 'cart' : 'cart-outline'} size={22} color={color} />
+  favorites: ({ color, focused }: TabIconProps) => (
+    <Ionicons name={focused ? 'heart' : 'heart-outline'} size={22} color={color} />
   ),
   profile: ({ color, focused }: TabIconProps) => (
     <Ionicons name={focused ? 'person' : 'person-outline'} size={22} color={color} />

@@ -80,7 +80,7 @@ export default function ProductDetailsScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Ouvrir le panier"
-              onPress={() => router.push("/(tabs)/cart")}
+              onPress={() => router.push("/cart")}
               style={[
                 styles.iconButton,
                 { backgroundColor: theme.background },

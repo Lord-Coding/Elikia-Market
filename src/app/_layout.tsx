@@ -5,6 +5,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import ToastHost from "@/components/ToastHost";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -14,6 +15,7 @@ export default function App() {
       <AnimatedSplashOverlay />
       <StatusBar />
       <RootNavigation />
+      <ToastHost />
     </ThemeProvider>
   );
 }
@@ -45,6 +47,12 @@ const RootNavigation = () => {
         />
         <Stack.Screen
           name="notifications"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="cart"
           options={{
             headerShown: false,
           }}

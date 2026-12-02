@@ -6,15 +6,15 @@ export default function TabsLayout() {
     <Tabs tabBar={(props) => <TabBar {...props} />}>
       <Tabs.Screen
         name="index"
-        options={{ title: "Acceuil", headerShown: false }}
+        options={{ title: "Accueil", headerShown: false }}
       />
       <Tabs.Screen
         name="rays"
         options={{ title: "Rayons", headerShown: false }}
       />
       <Tabs.Screen
-        name="cart"
-        options={{ title: "Panier", headerShown: false }}
+        name="favorites"
+        options={{ title: "Favoris", headerShown: false }}
       />
       <Tabs.Screen
         name="profile"

@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import * as Burnt from "burnt";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import CheckoutModal from "@/components/CheckoutModal";
 import ScreenContainer from "@/components/ScreenContainer";
 import QuantitySelector from "@/components/QuantitySelector";
 import { products } from "@/data/products";
@@ -17,13 +19,7 @@ export default function CartScreen() {
   const cart = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const [unselectedIds, setUnselectedIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    const activeIds = new Set(cart.map((item) => item.prodId));
-    setUnselectedIds((currentIds) =>
-      currentIds.filter((id) => activeIds.has(id)),
-    );
-  }, [cart]);
+  const [checkoutVisible, setCheckoutVisible] = useState(false);
 
   const items = cart
     .map((item) => ({
@@ -57,6 +53,29 @@ export default function CartScreen() {
     setUnselectedIds(
       allSelected ? items.map((item) => item.product.id) : [],
     );
+
+  const updateCartQuantity = (id: string, quantity: number) => {
+    updateQuantity(id, quantity);
+    if (quantity === 0) {
+      setUnselectedIds((currentIds) =>
+        currentIds.filter((currentId) => currentId !== id),
+      );
+    }
+  };
+
+  const openCheckout = () => {
+    if (selectedCount === 0) {
+      Burnt.toast({
+        title: "Sélectionne un article",
+        message: "Choisis au moins un produit avant de continuer.",
+        preset: "error",
+        haptic: "error",
+      });
+      return;
+    }
+
+    setCheckoutVisible(true);
+  };
 
   return (
     <ScreenContainer>
@@ -225,7 +244,7 @@ export default function CartScreen() {
                       <QuantitySelector
                         quantity={quantity}
                         onChange={(nextQuantity) =>
-                          updateQuantity(product.id, nextQuantity)
+                          updateCartQuantity(product.id, nextQuantity)
                         }
                       />
                     </View>
@@ -280,7 +299,8 @@ export default function CartScreen() {
               </View>
               <Pressable
                 accessibilityRole="button"
-                disabled={selectedCount === 0}
+                accessibilityState={{ disabled: selectedCount === 0 }}
+                onPress={openCheckout}
                 style={[
                   styles.checkout,
                   {
@@ -302,6 +322,11 @@ export default function CartScreen() {
           </>
         )}
       </ScrollView>
+      <CheckoutModal
+        visible={checkoutVisible}
+        subtotal={subtotal}
+        onClose={() => setCheckoutVisible(false)}
+      />
     </ScreenContainer>
   );
 }

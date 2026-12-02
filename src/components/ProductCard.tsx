@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { useTheme } from '@/hooks/use-theme';
 import { Ionicons } from '@expo/vector-icons';
 import { RipplePressable } from '@/components/RipplePressable';
+import { useFavoritesStore } from '@/stores/favorites-store';
 
 export default function ProductCard(
     { product, onAdd, onProductPress} : {
@@ -13,6 +14,8 @@ export default function ProductCard(
     }
 ) {
     const theme = useTheme()
+    const isFavorite = useFavoritesStore(state => state.productIds.includes(product.id))
+    const toggleFavorite = useFavoritesStore(state => state.toggleFavorite)
     
     return (
         <View style={styles.card}>
@@ -28,10 +31,12 @@ export default function ProductCard(
                 {product.badge ? <Text style={[styles.badge, {backgroundColor: theme.primary}]}>{product.badge}</Text> : null}
                 <RipplePressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Ajouter ${product.name} aux favoris`}
+                    accessibilityLabel={`${isFavorite ? 'Retirer' : 'Ajouter'} ${product.name} ${isFavorite ? 'des' : 'aux'} favoris`}
+                    accessibilityState={{ selected: isFavorite }}
+                    onPress={() => toggleFavorite(product.id)}
                     style={styles.favorite}
                 >
-                    <Ionicons name="heart-outline" size={18} color={theme.primary} />
+                    <Ionicons name={isFavorite ? "heart" : "heart-outline"} size={18} color={theme.primary} />
                 </RipplePressable>
             </View>
 

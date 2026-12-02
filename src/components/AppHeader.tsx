@@ -1,7 +1,9 @@
 import { View, Text, StyleSheet } from 'react-native'
 import { useTheme } from '@/hooks/use-theme'
 import { Feather, Ionicons } from '@expo/vector-icons'
+import { router } from 'expo-router'
 import { RipplePressable } from '@/components/RipplePressable'
+import { useCartStore } from '@/stores/cart-store'
 
 interface AppHeaderProps {
     searchVisible?: boolean;
@@ -15,6 +17,9 @@ export default function AppHeader({
     onNotificationsPress,
 }: AppHeaderProps) {
     const theme = useTheme()
+    const cartCount = useCartStore(state =>
+        state.items.reduce((count, item) => count + item.quantity, 0)
+    )
 
     return (
         <View style={styles.container}>
@@ -47,6 +52,21 @@ export default function AppHeader({
                     style={styles.actionButton}
                 >
                     <Feather name='bell' color={theme.text} size={24} />
+                </RipplePressable>
+                <RipplePressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ouvrir le panier, ${cartCount} ${cartCount === 1 ? 'article' : 'articles'}`}
+                    onPress={() => router.push('/cart')}
+                    style={styles.actionButton}
+                >
+                    <Feather name="shopping-bag" color={theme.text} size={22} />
+                    {cartCount > 0 && (
+                        <View style={[styles.cartBadge, {backgroundColor: theme.primary, borderColor: theme.background}]}>
+                            <Text style={[styles.cartBadgeText, {color: theme.white}]}>
+                                {cartCount > 99 ? '99+' : cartCount}
+                            </Text>
+                        </View>
+                    )}
                 </RipplePressable>
             </View>
         </View>
@@ -90,5 +110,21 @@ const styles = StyleSheet.create({
     actionButton: {
         padding: 8,
         borderRadius: 24
+    },
+    cartBadge: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        minWidth: 17,
+        height: 17,
+        paddingHorizontal: 3,
+        borderRadius: 9,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1,
+    },
+    cartBadgeText: {
+        fontSize: 9,
+        fontWeight: '800',
     }
 })

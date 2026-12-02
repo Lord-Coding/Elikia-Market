@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as Burnt from "burnt";
 import {
   Pressable,
   ScrollView,
@@ -12,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import ScreenContainer from "@/components/ScreenContainer";
 import { useTheme } from "@/hooks/use-theme";
+import { isValidCongoPhone, normalizeCongoPhone, CONGO_PHONE_PREFIX } from "@/utils/phone";
 
 export type AuthMode = "welcome" | "login" | "register" | "reset-password";
 
@@ -24,6 +26,8 @@ type AuthFieldProps = {
   keyboardType?: TextInputProps["keyboardType"];
   autoCapitalize?: TextInputProps["autoCapitalize"];
   textContentType?: TextInputProps["textContentType"];
+  maxLength?: number;
+  prefix?: string;
   secure?: boolean;
 };
 
@@ -36,6 +40,8 @@ function AuthField({
   keyboardType = "default",
   autoCapitalize = "sentences",
   textContentType,
+  maxLength,
+  prefix,
   secure = false,
 }: AuthFieldProps) {
   const theme = useTheme();
@@ -51,11 +57,17 @@ function AuthField({
         ]}
       >
         <Ionicons name={icon} size={19} color={theme.textSecondary} />
+        {prefix ? (
+          <Text style={[styles.phonePrefix, { color: theme.primary }]}>
+            {prefix}
+          </Text>
+        ) : null}
         <TextInput
           accessibilityLabel={label}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
           keyboardType={keyboardType}
+          maxLength={maxLength}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={theme.inactive}
@@ -95,9 +107,9 @@ function AuthField({
 export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const theme = useTheme();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [hasError, setHasError] = useState(false);
 
@@ -106,38 +118,50 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const isResetPassword = mode === "reset-password";
 
   const submit = () => {
-    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    const cleanPhone = normalizeCongoPhone(phone);
 
-    if (!validEmail) {
-      setHasError(true);
-      setFeedback("Saisis une adresse e-mail valide.");
+    if (!cleanPhone) {
+      showFeedback("Le numéro de téléphone est obligatoire.", true);
+      return;
+    }
+
+    if (!isValidCongoPhone(cleanPhone)) {
+      showFeedback("Le numéro doit contenir 9 chiffres et commencer par 06, 05 ou 04.", true);
       return;
     }
 
     if (isRegister && !name.trim()) {
-      setHasError(true);
-      setFeedback("Saisis ton nom pour créer un compte.");
+      showFeedback("Le nom complet est obligatoire.", true);
       return;
     }
 
     if (!isResetPassword && password.length < 8) {
-      setHasError(true);
-      setFeedback("Le mot de passe doit contenir au moins 8 caractères.");
+      showFeedback("Le mot de passe doit contenir au moins 8 caractères.", true);
       return;
     }
 
-    if (isRegister && password !== confirmation) {
-      setHasError(true);
-      setFeedback("Les mots de passe ne correspondent pas.");
+    if (isRegister && !acceptedTerms) {
+      showFeedback("Tu dois accepter les conditions pour créer un compte.", true);
       return;
     }
 
-    setHasError(false);
-    setFeedback(
+    showFeedback(
       isResetPassword
         ? "La réinitialisation sera disponible après la connexion du service d’authentification."
-        : "La connexion au service d’authentification n’est pas encore configurée.",
+        : "Le service d’authentification n’est pas encore configuré. Aucune connexion n’a été effectuée.",
+      false,
     );
+  };
+
+  const showFeedback = (message: string, error: boolean) => {
+    setHasError(error);
+    setFeedback(message);
+    Burnt.toast({
+      title: error ? "Vérifie les informations" : "Information",
+      message,
+      preset: error ? "error" : "none",
+      haptic: error ? "error" : "none",
+    });
   };
 
   if (isWelcome) {
@@ -200,7 +224,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.replace("/")}
+              onPress={() => router.replace("/(tabs)")}
               style={styles.guestButton}
             >
               <Text style={[styles.guestText, { color: theme.textSecondary }]}>
@@ -214,7 +238,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
   }
 
   const title = isResetPassword
-    ? "Mot de passe oublié ?"
+    ? "Réinitialiser le mot de passe"
     : isRegister
       ? "Créer un compte"
       : "Content de te revoir";
@@ -228,7 +252,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const footerAction =
     isRegister || isResetPassword ? "Se connecter" : "Créer un compte";
   const description = isResetPassword
-    ? "Saisis ton adresse e-mail pour réinitialiser ton mot de passe."
+    ? "Saisis ton numéro de téléphone congolais pour réinitialiser ton mot de passe."
     : isRegister
       ? "Rejoins ELIKIA et retrouve les saveurs de chez nous."
       : "Connecte-toi pour retrouver ton espace ELIKIA.";
@@ -272,13 +296,16 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
           />
         ) : null}
         <AuthField
-          label="Adresse e-mail"
-          icon="mail-outline"
-          value={email}
-          onChangeText={setEmail}
-          placeholder="nom@exemple.com"
-          keyboardType="email-address"
+          label="Numéro de téléphone"
+          icon="call-outline"
+          value={phone}
+          onChangeText={(value) => setPhone(normalizeCongoPhone(value))}
+          placeholder="06 123 45 67"
+          keyboardType="phone-pad"
           autoCapitalize="none"
+          textContentType="telephoneNumber"
+          maxLength={9}
+          prefix={CONGO_PHONE_PREFIX}
         />
         {!isResetPassword ? (
           <AuthField
@@ -293,15 +320,29 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
           />
         ) : null}
         {isRegister ? (
-          <AuthField
-            label="Confirmer le mot de passe"
-            icon="lock-closed-outline"
-            value={confirmation}
-            onChangeText={setConfirmation}
-            placeholder="Répète ton mot de passe"
-            autoCapitalize="none"
-            secure
-          />
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: acceptedTerms }}
+            onPress={() => setAcceptedTerms((accepted) => !accepted)}
+            style={styles.termsRow}
+          >
+            <View
+              style={[
+                styles.checkbox,
+                {
+                  backgroundColor: acceptedTerms ? theme.primary : "transparent",
+                  borderColor: acceptedTerms ? theme.primary : theme.border,
+                },
+              ]}
+            >
+              {acceptedTerms ? (
+                <Ionicons name="checkmark" size={14} color={theme.white} />
+              ) : null}
+            </View>
+            <Text style={[styles.termsText, { color: theme.textSecondary }]}>
+              J’accepte les conditions générales et la politique de confidentialité.
+            </Text>
+          </Pressable>
         ) : null}
 
         {mode === "login" ? (
@@ -469,6 +510,32 @@ const styles = StyleSheet.create({
     minHeight: 50,
     fontSize: 14,
     paddingVertical: 0,
+  },
+  phonePrefix: {
+    fontSize: 14,
+    fontWeight: "800",
+    paddingRight: 9,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderRightColor: "#888",
+  },
+  termsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 16,
+  },
+  checkbox: {
+    width: 21,
+    height: 21,
+    borderWidth: 1,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  termsText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
   },
   forgotButton: {
     alignSelf: "flex-end",

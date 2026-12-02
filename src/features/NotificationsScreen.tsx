@@ -55,7 +55,7 @@ export default function NotificationsScreen() {
           </Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.replace("/")}
+            onPress={() => router.replace("/(tabs)")}
             style={[styles.homeButton, { backgroundColor: theme.primary }]}
           >
             <Text style={[styles.homeButtonText, { color: theme.white }]}>

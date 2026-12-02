@@ -1,4 +1,10 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ScrollView,
+} from "react-native";
 import ScreenContainer from "@/components/ScreenContainer";
 import { useTheme } from "@/hooks/use-theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -47,7 +53,10 @@ export default function ProfileScreen() {
         <Link href="/(auth)/welcome" asChild>
           <Pressable
             accessibilityRole="button"
-            style={[styles.profileCard, {borderColor: theme.border}]}
+            style={StyleSheet.flatten([
+              styles.profileCard,
+              { borderColor: theme.border },
+            ])}
           >
             <View style={[styles.avatar, {backgroundColor: theme.secondary}]}>
               <Ionicons name="person" size={28} color={theme.primary} />
@@ -69,7 +78,10 @@ export default function ProfileScreen() {
           <Link href="/(auth)/login" asChild>
             <Pressable
               accessibilityRole="button"
-              style={[styles.login, {backgroundColor: theme.primary}]}
+              style={StyleSheet.flatten([
+                styles.login,
+                { backgroundColor: theme.primary },
+              ])}
             >
               <Text style={[styles.loginText, { color: theme.white }]}>
                 Se connecter
@@ -79,7 +91,10 @@ export default function ProfileScreen() {
           <Link href="/(auth)/register" asChild>
             <Pressable
               accessibilityRole="button"
-              style={[styles.register, {borderColor: theme.primary}]}
+              style={StyleSheet.flatten([
+                styles.register,
+                { borderColor: theme.primary },
+              ])}
             >
               <Text style={[styles.registerText, {color: theme.primary}]}>
                 Créer un compte
